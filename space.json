@@ -1,0 +1,14 @@
+{
+  "description": "A personal Path of Exile 2 companion app for the ED Contagion Lich build, showing the next progression step, skills to upgrade and gear priorities in a clean view.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "Exile Companion",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "exile-companion",
+  "targets": [
+    "mobile",
+    "desktop",
+    "widget"
+  ]
+}
