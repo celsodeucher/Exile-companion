@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
-import { STAGES, dynamicStepDetail, stageById } from "./guide";
+import { progress, describe } from "./guide";
 import { widgetId, widgetSize } from "./spaceTarget";
 
 export function Widget() {
@@ -9,18 +9,14 @@ export function Widget() {
     queryFn: () => api.getState({}),
   });
 
-  const stage = stageById(state.data?.stage ?? "act1");
-  const doneSet = new Set(state.data?.doneSteps ?? []);
-  const nextStep = stage.steps.find((s) => !doneSet.has(s.key)) ?? null;
-  const doneInStage = stage.steps.filter((s) => doneSet.has(s.key)).length;
-  const totalDone = STAGES.reduce(
-    (acc, s) => acc + s.steps.filter((st) => doneSet.has(st.key)).length,
-    0,
-  );
-  const totalSteps = STAGES.reduce((acc, s) => acc + s.steps.length, 0);
-  const stagePct = stage.steps.length
-    ? Math.round((doneInStage / stage.steps.length) * 100)
-    : 0;
+  if(state.isError) return <button onClick={()=>void state.refetch()}>Falha ao carregar. Tentar de novo</button>;
+  if(!state.data)return <p>Carregando…</p>;
+  const {profile,stage:id,doneSteps,current}=state.data;
+  const {stages:STAGES,stage,next:nextStep,count:doneInStage}=progress(profile.archetype,id,doneSteps);
+  const doneSet=new Set(doneSteps);
+  const totalDone=STAGES.reduce((n,s)=>n+s.steps.filter(t=>doneSet.has(t.key)).length,0);
+  const totalSteps=STAGES.reduce((n,s)=>n+s.steps.length,0);
+  const stagePct=Math.round(doneInStage/stage.steps.length*100);
   const small = widgetSize === "small" || widgetSize === "watch" || widgetSize === "watch_round";
   const large = widgetSize === "large";
 
@@ -32,7 +28,7 @@ export function Widget() {
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] font-bold tracking-[0.16em] text-[var(--accent)] uppercase">
-          {small ? `Dutchis · ${stage.label}` : `Dutchis · Assassino · ${stage.label}`}
+          {profile.name+" · "+stage.label}
         </p>
         {state.data?.charLevel != null && (
           <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold">
@@ -43,16 +39,14 @@ export function Widget() {
       <p className="mt-1 text-[11px] font-bold tracking-[0.14em] text-[var(--faint)] uppercase">
         Próximo passo
       </p>
-      {state.isPending ? (
-        <p className="mt-1.5 text-sm text-[var(--dim)]">Carregando…</p>
-      ) : nextStep ? (
+      {nextStep ? (
         <>
           <p className={`font-display mt-1 leading-snug font-bold ${small ? "line-clamp-3 text-[14px]" : "text-[22px]"}`}>
             {nextStep.title}
           </p>
           {large && (
             <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-[var(--dim)]">
-              {dynamicStepDetail(nextStep.key, nextStep.detail, state.data?.character ?? null)}
+              {describe(nextStep.detail,current?.stats,state.data.charLevel)}
             </p>
           )}
         </>

@@ -28,7 +28,7 @@ const CORE_PRIORITY = ["Lâmina da Noite", "Golpe da Víbora", "Facas Etéreas",
 // campanha, botas com velocidade de movimento em destaque e só
 // então as adagas.
 const GEAR_EARLY = [
-  "Vida máxima e resistências primeiro, com prioridade para {prioridadeResistencias} (hoje: {resistenciasHoje})",
+  "Vida máxima e resistências primeiro, com prioridade para {prioridadeResistencias} (na última ficha: {resistenciasHoje})",
   "Base híbrida na campanha: evasão com escudo de energia ou armadura com escudo de energia. Evasão pura é fraca no início e assume depois, nos mapas; armadura pura não é a defesa do Sombra",
   "Botas com velocidade de movimento, em destaque: é defesa e posicionamento nesta build",
   "Adagas com dano físico alto e velocidade de ataque (as duas mãos)",
@@ -38,16 +38,16 @@ const GEAR_EARLY = [
 export const STAGES: Stage[] = [
   {
     id: "act1", label: "Ato 1", shortLabel: "Ato 1",
-    focus: "Dutchis, Sombra nível {nivel} no Acampamento Clearfell, rumo a Assassino: duas adagas, veneno e Escuridão. Monte o núcleo de quatro gemas, pegue Mãos Ágeis nas passivas e priorize vida máxima e suas resistências mais fracas hoje, com prioridade para {prioridadeResistencias} ({resistenciasHoje}).",
+    focus: "Sombra nível {nivel}, rumo a Assassino: duas adagas, veneno e Escuridão. Monte o núcleo de quatro gemas, pegue Mãos Ágeis nas passivas e priorize vida máxima e suas resistências mais fracas, com prioridade para {prioridadeResistencias} ({resistenciasHoje}).",
     gemPriority: CORE_PRIORITY,
     steps: [
-      { key: "d1-viper", title: "Golpe da Víbora é sua primeira gema", detail: "Já lapidada primeiro, como combinado. Suportes alvo: Veneno Ascendente e Área Concentrada. É o golpe de alvo único: envenena e arranca os empalamentos das Facas Etéreas." },
+      { key: "d1-viper", title: "Golpe da Víbora é sua primeira gema", detail: "Confira se já foi lapidada. Suportes alvo: Veneno Ascendente e Área Concentrada. É o golpe de alvo único: envenena e arranca os empalamentos das Facas Etéreas." },
       { key: "d1-shroud", title: "Mortalha com Ocultar: o botão da Furtividade", detail: "A Mortalha te coloca em Furtividade e reposiciona. Toda emboscada começa nela: entre escondido, saia atacando. Suporte alvo: Ocultar." },
       { key: "d1-knives", title: "Facas Etéreas com Brutalidade I e Recuo I", detail: "Arremessa o leque de adagas e empala os inimigos. Em Furtividade, prepara o terreno sem se expor; depois o Golpe da Víbora colhe o empalamento." },
       { key: "d1-blade", title: "Lâmina da Noite vira sua limpeza", detail: "Suportes alvo: Sintonia com a Eletricidade e Avivamento. Saindo da Furtividade ela avança e corta a área inteira, espalha Escuridão e, nas mortes, acumula Escuridão para a próxima emboscada." },
       { key: "d1-passives", title: "Passivas: Mãos Ágeis primeiro, pelo lado da Sombra", detail: "Comece pelo lado da Sombra até o notável Mãos Ágeis (8% de velocidade de habilidades, +5 de Destreza e Inteligência). Depois Pontos Fracos e Ataque de Concussão. Prioridade da campanha: dano de ataque e de adaga, velocidade de habilidades e de ataque, empalamento e veneno; defesa logo depois." },
       { key: "d1-daggers", title: "Duas adagas com dano físico e velocidade", detail: "Arma é o maior ganho de dano agora: adaga nas duas mãos, dano físico e velocidade de ataque acima de tudo. Martelo não serve nesta build, porque as habilidades exigem adaga." },
-      { key: "d1-resist", title: "Suba suas resistências mais fracas", detail: "Suas resistências hoje: {resistenciasHoje}. Prioridade agora: {prioridadeResistencias}. Procure essas resistências em peças e encaixes, sem perder vida máxima, e prefira base híbrida de evasão com escudo de energia ou armadura com escudo de energia." },
+      { key: "d1-resist", title: "Suba suas resistências mais fracas", detail: "Suas resistências na última ficha: {resistenciasHoje}. Prioridade agora: {prioridadeResistencias}. Procure essas resistências em peças e encaixes, sem perder vida máxima, e prefira base híbrida de evasão com escudo de energia ou armadura com escudo de energia." },
       { key: "d1-geonor", title: "Antes do Conde Geonor: resistência a gelo", detail: "A chefe opcional Beira, em Clearfell, dá +10% de resistência a gelo permanente. Pegue antes da Mansão de Ogham e entre na luta com frascos cheios; detalhes na aba Chefes." },
     ],
     gems: CORE_GEMS, gear: GEAR_EARLY,
@@ -62,7 +62,7 @@ export const STAGES: Stage[] = [
       { key: "d2-sockets", title: "Encaixe novo vai para a Lâmina da Noite e o Golpe da Víbora", detail: "Quando abrir encaixe de suporte, priorize suas duas habilidades de dano. Mantenha os suportes alvo do Ato 1 e suba o tier quando o jogo oferecer." },
       { key: "d2-passives", title: "Passivas: dano, velocidade, empalamento e veneno", detail: "Depois de Mãos Ágeis, Pontos Fracos e Ataque de Concussão, siga dano de ataque e de adaga, velocidade de habilidades e de ataque, empalamento e veneno. Defesa entra logo depois, sem deixar a vida para trás." },
       { key: "d2-ascendancy", title: "Primeira ascendência: Assassino", detail: "Na primeira provação, escolha a ascendência Assassino e os pontos que reforçam Furtividade, emboscada, Escuridão e veneno, na ordem que a tela apresentar. Sem armadilhas: a rota é adaga na mão." },
-      { key: "d2-resist", title: "Resistências: confira depois da troca de ato", detail: "Suas resistências hoje: Fogo {fogo}%, Frio {gelo}%, Elétrica {raio}% e Caos {caos}%. A penalidade do ato novo derruba os números; reponha primeiro a mais fraca. O santuário das Irmãs de Garukhan, nas Torres de Deshar, dá +10% de resistência elétrica permanente, ótimo antes da Jamanra." },
+      { key: "d2-resist", title: "Resistências: confira depois da troca de ato", detail: "Suas resistências na última ficha: Fogo {fogo}%, Frio {gelo}%, Elétrica {raio}% e Caos {caos}%. A penalidade do ato novo derruba os números; reponha primeiro a mais fraca. O santuário das Irmãs de Garukhan, nas Torres de Deshar, dá +10% de resistência elétrica permanente, ótimo antes da Jamanra." },
       { key: "d2-boots", title: "Botas com velocidade de movimento", detail: "Velocidade de movimento é defesa nesta build: entrar, emboscar e sair antes da resposta. Um par com 20% ou mais muda o ato." },
     ],
     gems: CORE_GEMS, gear: GEAR_EARLY,
@@ -74,7 +74,7 @@ export const STAGES: Stage[] = [
     steps: [
       { key: "d3-gems", title: "Suba os suportes de tier", detail: "Troque os suportes do núcleo pelas versões de tier maior quando aparecerem, começando por Lâmina da Noite e Golpe da Víbora. Nível de gema principal também é dano direto: mantenha as quatro no teto que seu nível permite." },
       { key: "d3-daggers", title: "Adagas: dano físico, velocidade e crítico", detail: "Além de dano físico e velocidade de ataque, chance e dano crítico começam a pesar. Dano de ataque em anéis e luvas acompanha." },
-      { key: "d3-resist", title: "Equilibre as três resistências elementais", detail: "Suas resistências hoje: {resistenciasHoje}. Mire as três elementais altas e equilibradas, com prioridade para {prioridadeResistencias}, e mantenha o caos positivo." },
+      { key: "d3-resist", title: "Equilibre as três resistências elementais", detail: "Suas resistências na última ficha: {resistenciasHoje}. Mire as três elementais altas e equilibradas, com prioridade para {prioridadeResistencias}, e mantenha o caos positivo." },
       { key: "d3-ascendancy", title: "Segunda ascendência do Assassino", detail: "Reforce o que a build já faz: Furtividade, Escuridão, veneno e emboscada. Se um ponto oferecer defesa sem custar o núcleo, ele vale mais que dano marginal." },
       { key: "d3-defense", title: "Defesa: vida, evasão e escudo de energia", detail: "Você luta de perto: vida máxima em todas as peças que der, evasão e escudo de energia nas bases. Frasco de vida no tier atual, sempre." },
     ],
@@ -86,7 +86,7 @@ export const STAGES: Stage[] = [
     focus: "Nível {nivel}: reta final da campanha. Núcleo fechado, resistências mirando o teto e adagas no melhor dano físico que aparecer.",
     gemPriority: CORE_PRIORITY,
     steps: [
-      { key: "d4-resist", title: "Resistências mirando o teto de 75%", detail: "Suas resistências hoje: Fogo {fogo}%, Frio {gelo}%, Elétrica {raio}% e Caos {caos}%. Com a penalidade do ato, reponha o que caiu antes de avançar." },
+      { key: "d4-resist", title: "Resistências mirando o teto de 75%", detail: "Suas resistências na última ficha: Fogo {fogo}%, Frio {gelo}%, Elétrica {raio}% e Caos {caos}%. Com a penalidade do ato, reponha o que caiu antes de avançar." },
       { key: "d4-daggers", title: "Melhores adagas da campanha", detail: "Dano físico e velocidade de ataque nas duas mãos, crítico em seguida. É o investimento que atravessa para os mapas." },
       { key: "d4-ascendancy", title: "Terceira ascendência do Assassino", detail: "Complete a rota de Furtividade, Escuridão e veneno. A última provação fecha a ascendência já pensando nos mapas." },
       { key: "d4-maps-prep", title: "Prepare a entrada nos mapas", detail: "Frascos no tier atual, resistências altas, vida sólida e o combo ensaiado: Mortalha, Lâmina da Noite, Facas Etéreas, Golpe da Víbora." },
@@ -293,57 +293,40 @@ export const ACT_BOSSES: ActBoss[] = [
 
 
 // ── Textos que citam números do personagem ────────────────────────
-export interface CharacterNumbers {
-  spiritFree: number; resFire: number; resCold: number;
-  resLightning: number; resChaos: number;
+import type { Stats, Archetype } from "../../server/src/model";
+export const resKeys=["resFire","resCold","resLightning","resChaos"] as const;
+export const labels={resFire:"Fogo",resCold:"Gelo",resLightning:"Raio",resChaos:"Caos"};
+export function weakest(s:Stats){
+  return resKeys.flatMap(key=>{const value=s[key];return value==null?[]:[{key,value}];}).sort((a,b)=>a.value-b.value);
 }
-// Ficha inicial do Dutchis (captura de 13/dez/2026), usada só como
-// reserva enquanto nenhum snapshot foi importado.
-const DEFAULT_NUMBERS: CharacterNumbers = {
-  spiritFree: 0, resFire: 10, resCold: 10, resLightning: 0, resChaos: 0,
-};
-
-// As duas resistências mais fracas abaixo de 25%, da mais fraca para
-// a menos fraca: é a prioridade de gear de hoje, derivada da ficha
-// importada. Quando uma importação subir essas resistências, a
-// prioridade muda sozinha; sem nenhuma abaixo de 25%, vira manter o
-// equilíbrio. Nenhum texto do guia fixa uma resistência como zerada.
-function resistancePriority(c: CharacterNumbers): string {
-  const entries: [string, number][] = [
-    ["fogo", c.resFire],
-    ["frio", c.resCold],
-    ["elétrica", c.resLightning],
-    ["caos", c.resChaos],
-  ];
-  const weakest = entries
-    .filter(([, value]) => value < 25)
-    .sort((a, b) => a[1] - b[1])
-    .slice(0, 2);
-  if (weakest.length === 0) return "manter as quatro resistências equilibradas";
-  return weakest.map(([label, value]) => `${label} (${value}%)`).join(" e ");
+export function present(v:number|null|undefined,unit=""){
+  return v==null?"?":v.toLocaleString("pt-BR")+unit;
 }
-
-export function dynamicStepDetail(_key: string, detail: string, character: CharacterNumbers | null): string {
-  const c = character ?? DEFAULT_NUMBERS;
-  return detail
-    .replaceAll("{resistenciasHoje}", `Fogo ${c.resFire}%, Frio ${c.resCold}%, Elétrica ${c.resLightning}% e Caos ${c.resChaos}%`)
-    .replaceAll("{prioridadeResistencias}", resistancePriority(c))
-    .replaceAll("{fogo}", String(c.resFire))
-    .replaceAll("{gelo}", String(c.resCold))
-    .replaceAll("{raio}", String(c.resLightning))
-    .replaceAll("{caos}", String(c.resChaos))
-    .replaceAll("{espirito}", String(c.spiritFree));
+export function describe(text:string,stats?:Stats|null,level?:number|null){
+  const weak=stats?weakest(stats).filter(r=>r.value<25).slice(0,2):[];
+  const replacements:Record<string,string>={
+    nivel:present(level),resistenciasHoje:stats?resKeys.map(k=>labels[k]+" "+present(stats[k],"%")).join(", "):"sem ficha",
+    prioridadeResistencias:weak.length?weak.map(r=>labels[r.key]+" "+r.value+"%").join(" e "):
+      !stats||resKeys.some(k=>stats[k]===null)?"conferir os valores no jogo":"equilibrar as resistências",
+    fogo:present(stats?.resFire),gelo:present(stats?.resCold),raio:present(stats?.resLightning),caos:present(stats?.resChaos)
+  };
+  return text.replace(/\{(\w+)\}/g,(_,k:string)=>replacements[k]??"?").replaceAll("?%","?");
 }
-export function dynamicFocus(focus: string, charLevel: number | null, character?: CharacterNumbers | null): string {
-  return dynamicStepDetail("", focus, character ?? null)
-    .replace("{nivel}", charLevel != null ? String(charLevel) : "7");
+export function stagesFor(type:Archetype):Stage[]{
+  if(type==="shadow")return STAGES;
+  return STAGES.map(({id,label,shortLabel})=>({
+    id,label,shortLabel,focus:"Confira suas habilidades e defesas a cada troca de etapa.",
+    steps:[
+      {key:id+"-gear",title:"Revisar equipamentos",detail:"Compare as peças com a última ficha e confira os requisitos no jogo."},
+      {key:id+"-def",title:"Conferir resistências",detail:"Último registro: {resistenciasHoje}."},
+      {key:id+"-skills",title:"Revisar gemas",detail:"Confira os reforços ligados à sua habilidade principal."},
+      {key:id+"-area",title:"Concluir a etapa",detail:ACT_BOSSES.find(b=>b.stageId===id)?.prep??"Revise o plano para os mapas."}
+    ],gems:[],gemPriority:[],gear:["Vida, defesas e resistências adequadas ao seu personagem"]
+  }));
 }
-export function dynamicGear(item: string, character: CharacterNumbers | null): string {
-  return dynamicStepDetail("", item, character);
-}
-export function stageById(id: string): Stage { return STAGES.find((s) => s.id === id) ?? STAGES[0]!; }
-export function nextStage(id: string): Stage | null {
-  const idx = STAGES.findIndex((s) => s.id === id);
-  if (idx < 0 || idx >= STAGES.length - 1) return null;
-  return STAGES[idx + 1]!;
+export function progress(type:Archetype,id:string,done:string[]){
+  const stages=stagesFor(type),stage=stages.find(s=>s.id===id);
+  if(!stage)throw Error("Etapa desconhecida.");
+  const pending=stage.steps.filter(s=>!done.includes(s.key));
+  return {stage,stages,next:pending[0],count:stage.steps.length-pending.length};
 }
