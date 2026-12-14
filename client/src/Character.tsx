@@ -38,7 +38,8 @@ export function Character({data,save,busy}:Controls){
       <Numbers sheet={current} previous={history[0]}/>
       <p className="caption">? = sem informação. {history.length>0?"Variações em relação à ficha anterior. ":""}Confirme os valores no jogo.</p>
       <h3>Revisar antes de avançar</h3>
-      <ul>{risks.map(r=><li key={r.key}>Confira {labels[r.key]} ({r.value}%) nas próximas trocas de equipamento.</li>)}
+      <ul>{current.stats.spiritFree!=null&&current.stats.spiritFree>0&&<li>{current.stats.spiritFree} de Espírito livre na simulação. Confira se há uma reserva útil que caiba nesse saldo.</li>}
+      {risks.map(r=><li key={r.key}>Confira {labels[r.key]} ({r.value}%) nas próximas trocas de equipamento.</li>)}
       {boss&&<li>{boss.name} · {boss.resistanceHelp}. {boss.prep}</li>}
       {current.gems.some(g=>g.supports?.length===0)&&<li>Sem reforço no arquivo · {current.gems.filter(g=>g.supports?.length===0).map(g=>g.name).join(", ")}. Confira os encaixes.</li>}
       {!risks.length&&!boss&&<li>Confira os limites de resistência no painel do jogo.</li>}</ul>
@@ -54,6 +55,9 @@ export function Character({data,save,busy}:Controls){
         <p>{preview.sheet.className??"Classe ausente"} · {preview.sheet.gems.length} gemas · {preview.sheet.gear.length} peças · {preview.sheet.nodes.length} passivas</p>
         <Numbers sheet={preview.sheet} previous={current}/>
         <p>{preview.sheet.gems.map(g=>g.name+" "+g.level).join(" · ")}</p>
+        <details><summary>Conferir equipamentos e reforços</summary>
+        {preview.sheet.gear.map((item,i)=><div key={i}><h3>{item.slot}</h3><pre>{item.text}</pre></div>)}
+        {preview.sheet.gems.map(g=><p key={g.name}>{g.name} · {g.supports?.join(", ")||"sem reforços registrados"}</p>)}</details>
         <p>Campos ausentes ficam desconhecidos. A ficha anterior vai para o histórico.</p>
         {preview.revision!==data.revision?<p role="alert">A ficha mudou. Confira os dados novamente.</p>:<>
           <label><input type="checkbox" checked={confirmed} onChange={e=>confirm(e.target.checked)}/> Confirmo que esta ficha é de {profile.name}.</label>

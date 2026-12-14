@@ -1,5 +1,9 @@
 # Data Plan
 
+## Revisão de perfis e ferramentas
+
+As entradas abaixo são histórico de decisões. A implementação atual substitui a extração por inferência, a ficha única e a gravação direta por uma prévia no cliente e uma gravação versionada por personagem. Consulte README.md e a migração 0005. A leitura de notas de patch e o carregamento da árvore são manuais. O conteúdo do guia continua sujeito à conferência no jogo.
+
 ## Context provenance
 - `quero que ele seja personalizado para mim, para eu saber sempre quando dar o próximo passo, eu entrar e já ver oque tenho que upar, quais magias melhorar` (verbatim user request; drives the hero 'next step' surface and the gem-priority section)
 - `com um visual mais limpo, sem tanta informação porque acabo me perdendo com tanta coisa na tela` (verbatim user request; drives the one-focus-at-a-time layout, collapsed reference sections)

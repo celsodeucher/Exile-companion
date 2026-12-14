@@ -2,6 +2,8 @@ import {useState} from "react";
 import type {State} from "./run";
 import {metrics,orderGems,readItem,scenario} from "./advisor";
 import {present,ROTATION,type Stage} from "./guide";
+import {mentions,triage} from "./review";
+import {names} from "./importer";
 import {graph} from "./routes";
 
 export function Gear({data}:{data:State}){
@@ -19,6 +21,7 @@ export function Gear({data}:{data:State}){
     <div className="pair"><label>Atual<textarea rows={5} maxLength={12000} readOnly={!!items[slot]} value={original} onChange={e=>set(e.target.value)}/></label>
     <label>Encontrada<textarea rows={5} maxLength={12000} value={candidate} onChange={e=>test(e.target.value)}/></label></div>
     {original.trim()&&candidate.trim()&&<>
+      <div className="notice">{triage(a.values,b.values,!!(a.unknown.length+b.unknown.length),changes.some(c=>c.delta<0) || (a.values.life??0)>(b.values.life??0) || (a.values.move??0)>(b.values.move??0))}</div>
       {!keys.length?<p>Nenhum valor simples reconhecido. Confira as linhas abaixo.</p>:<table>
       <thead><tr><th>Atributo</th><th>Atual</th><th>Nova</th><th>Variação</th></tr></thead>
       <tbody>{keys.map(k=>{const x=a.values[k],y=b.values[k],d=x!=null&&y!=null?y-x:null;
@@ -36,7 +39,7 @@ export function Gear({data}:{data:State}){
 }
 
 export function Gems({data,stage}:{data:State;stage:Stage}){
-  const [value,change]=useState("");
+  const [value,change]=useState(""),[cost,setCost]=useState("");
   const level=Number(value),gems=data.current?.gems??[];
   const valid=Number.isInteger(level)&&level>=1&&level<=40;
   const rows=orderGems(stage.gemPriority.length?stage.gemPriority:gems.map(g=>g.name),gems,valid?level:null);
@@ -51,6 +54,11 @@ export function Gems({data,stage}:{data:State;stage:Stage}){
         {target&&<><p>{target.note}</p><p>Reforços do guia · {target.supports}</p></>}
         <p>Reforços importados · {actual?.supports?.join(" · ")||"sem registro"}</p></details>;
     })}
+    <details><summary>Simular uma reserva adicional de Espírito</summary>
+    <label>Custo mostrado no jogo<input type="number" min={0} max={10000} value={cost} onChange={e=>setCost(e.target.value)}/></label>
+    <p>{data.current?.stats.spiritFree==null?"Espírito livre desconhecido.":cost&&Number(cost)>0?
+      Number(cost)>data.current.stats.spiritFree?"Faltam "+(Number(cost)-data.current.stats.spiritFree)+" de Espírito.":"Restariam "+(data.current.stats.spiritFree-Number(cost))+" de Espírito.":"Livre na ficha · "+data.current.stats.spiritFree}</p>
+    <small>Use apenas para uma reserva nova. Confira o conjunto ativo e os requisitos no jogo.</small></details>
     {stage.gems.length>0&&<><h3>Rotação do guia</h3><p>{ROTATION}</p></>}
     {gems.some(g=>!rows.some(r=>r.name===g.name))&&<details><summary>Outras gemas no arquivo</summary>
       {gems.filter(g=>!rows.some(r=>r.name===g.name)).map(g=><p key={g.name}>{g.name} · {g.level} · {g.supports?.join(", ")}</p>)}</details>}
@@ -84,4 +92,21 @@ export function Routes({data}:{data:State}){
       <ol>{path.map((id,i)=><li key={id} className={i<budget?"gain":""}>{tree.labels.get(id)} #{id}</li>)}</ol></>}
     </>}
   </section>;
+}
+export function PatchReview({data}:{data:State}){
+ const [notes,change]=useState("");
+ const [extra,include]=useState("");
+ const terms=(data.current?.gems??[]).flatMap(g=>[g.name,...(g.supports??[])]);
+ for(const [english,pt] of names)if(terms.includes(pt))terms.push(english);
+ const search=terms.concat(extra.split(",").map(t=>t.trim()).filter(Boolean));
+ const hits=mentions(notes,search);
+ return <section className="panel">
+ <h2>O que mudou na minha build?</h2>
+ <p>Cole as notas de atualização. A busca destaca menções às gemas e aos reforços da ficha. Não calcula impacto nem atualiza o guia.</p>
+ <p>{terms.length?terms.join(" · "):"Sem gemas importadas. Inclua termos abaixo."}</p>
+ <label>Outros nomes, separados por vírgula<input maxLength={500} placeholder="Veneno, poison, Mãos Ágeis" value={extra} onChange={e=>include(e.target.value)}/></label>
+ <label>Notas do patch<textarea rows={5} maxLength={150000} value={notes} onChange={e=>change(e.target.value)}/></label>
+ {notes&&<><h3>{hits.length} linhas encontradas · até 40</h3>
+ {hits.length?<ul>{hits.map((t,i)=><li key={i}>{t}</li>)}</ul>:<p>Não houve correspondência direta. Confira também termos em inglês e mudanças gerais.</p>}</>}
+ </section>;
 }

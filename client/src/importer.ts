@@ -1,5 +1,5 @@
 import type { Sheet, Stats, Gem } from "../../server/src/model";
-const names=new Map(Object.entries({
+export const names=new Map(Object.entries({
  "Viper Strike":"Golpe da Víbora","Ethereal Knives":"Facas Etéreas","Blade of Night":"Lâmina da Noite",
  "Shroud":"Mortalha","Pestilent Volley":"Saraivada Pestilenta"
 }));

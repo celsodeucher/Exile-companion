@@ -5,7 +5,7 @@ import {BookOpen,Map,UserRound,Swords,Gem,ArrowRight} from "lucide-react";
 import {api,type ApiRequest} from "./api";
 import {ACT_BOSSES,GAMEPLAY_TIPS,describe,progress,present,resKeys,labels} from "./guide";
 import {Character,Diary} from "./Character";
-import {Gear,Gems,Routes} from "./Tools";
+import {Gear,Gems,Routes,PatchReview} from "./Tools";
 import type {Controls,Edit,State} from "./run";
 import {stages,type StageId} from "../../server/src/model";
 import "./companion.css";
@@ -39,7 +39,8 @@ function Campaign({data,save,busy}:Controls){
    {readonly&&<div className="notice">Somente consulta. A marca ✓ indica seu ato salvo.
    <button disabled={busy} onClick={()=>void save({kind:"stage",stage:id}).catch(()=>{})}>Definir {stage.label} como atual</button></div>}
    <p>{describe(stage.focus,data.current?.stats,data.charLevel)}</p>
-   {stage.steps.map(s=><details key={s.key}><summary>{data.doneSteps.includes(s.key)?"✓ ":""}{s.title}</summary>
+   {stage.gemPriority.length>0&&<details><summary>Ordem de referência desta etapa</summary><p>{stage.gemPriority.join(" → ")}</p></details>}
+    {stage.steps.map(s=><details key={s.key}><summary>{data.doneSteps.includes(s.key)?"✓ ":""}{s.title}</summary>
     <p>{describe(s.detail,data.current?.stats)}</p>
     <label><input type="checkbox" disabled={busy||readonly} checked={data.doneSteps.includes(s.key)} onChange={e=>void save({kind:"step",stage:id,key:s.key,done:e.target.checked}).catch(()=>{})}/> Concluído</label></details>)}
     <h3>Prioridades de equipamento</h3><ol>{stage.gear.map(g=><li key={g}>{describe(g,data.current?.stats)}</li>)}</ol>
@@ -98,7 +99,7 @@ function Dashboard({data,save,busy,switchTo}:{switchTo:(c:Choice)=>void}&Control
  <div hidden={page!=="Build"}><Gems data={data} stage={stage}/><Routes key={current?.at??"empty"} data={data}/></div>
  <div hidden={page!=="Equipamentos"}><Gear key={current?.at??"empty"} data={data}/></div>
  {page==="Campanha"&&<Campaign {...controls}/>}
- {page==="Biblioteca"&&<Library/>}
+ <div hidden={page!=="Biblioteca"}><Library/><PatchReview data={data}/></div>
  </>;
 }
 export function App(){

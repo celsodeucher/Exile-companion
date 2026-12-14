@@ -297,7 +297,7 @@ import type { Stats, Archetype } from "../../server/src/model";
 export const resKeys=["resFire","resCold","resLightning","resChaos"] as const;
 export const labels={resFire:"Fogo",resCold:"Gelo",resLightning:"Raio",resChaos:"Caos"};
 export function weakest(s:Stats){
-  return resKeys.flatMap(key=>s[key]===null?[]:[{key,value:s[key]}]).sort((a,b)=>a.value-b.value);
+  return resKeys.flatMap(key=>{const value=s[key];return value==null?[]:[{key,value}];}).sort((a,b)=>a.value-b.value);
 }
 export function present(v:number|null|undefined,unit=""){
   return v==null?"?":v.toLocaleString("pt-BR")+unit;
