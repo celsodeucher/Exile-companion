@@ -10,7 +10,6 @@ import {
   Copy,
   Check,
   Droplets,
-  ExternalLink,
   Flame,
   Gem,
   Heart,
@@ -40,9 +39,11 @@ import { api } from "./api";
 import {
   ACT_BOSSES,
   GAMEPLAY_TIPS,
-  GUIDE_URL,
   ROTATION,
+  dynamicGear,
   STAGES,
+  dynamicFocus,
+  dynamicStepDetail,
   nextStage,
   stageById,
 } from "./guide";
@@ -103,8 +104,14 @@ export function App() {
     queryFn: () => api.getState({}),
   });
 
-  const stageId = selectedStage ?? state.data?.stage ?? "act1";
+  // O ato atual é o que está salvo e só muda pelo botão explícito de
+  // definir. selectedStage é só a etapa em consulta na tela: clicar
+  // numa etapa da Progressão nunca grava nada.
+  const savedStageId = state.data?.stage ?? "act1";
+  const savedStage = stageById(savedStageId);
+  const stageId = selectedStage ?? savedStageId;
   const stage = stageById(stageId);
+  const viewingOtherStage = stage.id !== savedStage.id;
   const doneSet = new Set(state.data?.doneSteps ?? []);
   const doneInStage = stage.steps.filter((s) => doneSet.has(s.key));
   const nextStep = stage.steps.find((s) => !doneSet.has(s.key)) ?? null;
@@ -143,7 +150,7 @@ export function App() {
   const stageMutation = useMutation({
     mutationFn: async (id: string) => await api.setStage({ stage: id as StageId }),
     onSuccess: invalidate,
-    ...fail("Não consegui trocar de etapa. Tenta de novo."),
+    ...fail("Não consegui definir seu ato atual. Tenta de novo."),
   });
 
   const levelMutation = useMutation({
@@ -169,7 +176,7 @@ export function App() {
       setCodeDraft("");
       setImportError(null);
       setImportSummary(
-        `Personagem atualizado: Bruxa Lich nível ${data.charLevel}. Seu ato continua em ${stageById(data.stage).label}, como você deixou.`,
+        `Personagem atualizado: Dutchis nível ${data.charLevel}. Seu ato continua em ${stageById(data.stage).label}, como você deixou.`,
       );
       invalidate();
     },
@@ -202,7 +209,13 @@ export function App() {
       minute: "2-digit",
     }).format(new Date(ms));
 
-  const pickStage = (id: string) => {
+  // Consultar uma etapa é só olhar: nunca grava o ato atual.
+  const viewStage = (id: string) => {
+    setSelectedStage(id);
+  };
+
+  // O ato atual só muda aqui, pelo controle explícito de definir.
+  const defineCurrentStage = (id: string) => {
     setSelectedStage(id);
     stageMutation.mutate(id);
   };
@@ -236,45 +249,28 @@ export function App() {
   const resistances = character
     ? ([
         ["Fogo", character.resFire],
-        ["Gelo", character.resCold],
-        ["Raio", character.resLightning],
+        ["Frio", character.resCold],
+        ["Elétrica", character.resLightning],
         ["Caos", character.resChaos],
       ] as [string, number][])
     : [];
 
-  // Step copy that cites live character numbers (free spirit today) is
-  // re-read from the latest snapshot at render time, so an import can
-  // never leave it stale behind the panel's own numbers.
-  const displayDetail = (key: string, detail: string): string => {
-    if (key === "a3-blasphemy" && character) {
-      return detail.replace(
-        /\d+\s+livre/,
-        `${character.spiritFree} livre`,
-      );
-    }
-    return detail;
-  };
+  // Step copy that cites live character numbers (resistances today,
+  // free spirit today) is re-read from the latest snapshot at render
+  // time, so an import can never leave it stale behind the panel's
+  // own numbers. The stage focus does the same with the character
+  // level. Both helpers live in guide.ts so the widget agrees.
+  const displayDetail = (key: string, detail: string): string =>
+    dynamicStepDetail(key, detail, character);
 
-  // "Ainda falta" is derived from the imported gem levels: a gem the
-  // snapshot already shows (Efígie Sombria no nível 9, por exemplo)
-  // is never listed as missing again.
-  const ownedGemNames = new Set(
-    (character?.gemLevels ?? []).map((g) => g.name),
-  );
-  const hasGemLevels = (character?.gemLevels?.length ?? 0) > 0;
-  const missingGems: string[] = [];
-  if (hasGemLevels) {
-    if (!ownedGemNames.has("Efígie Sombria")) missingGems.push("Efígie Sombria");
-    if (!ownedGemNames.has("Desespero")) missingGems.push("Desespero");
-    if (!ownedGemNames.has("Blasfêmia"))
-      missingGems.push("Blasfêmia com Grilhões Temporais");
-  }
-  const missingGemsText =
-    missingGems.length === 0
-      ? null
-      : missingGems.length === 1
-        ? missingGems[0]
-        : `${missingGems.slice(0, -1).join(", ")} e ${missingGems[missingGems.length - 1]}`;
+  // "Ainda falta" lê as resistências do snapshot: aponta as mais
+  // fracas hoje, para uma importação nunca deixar o aviso defasado.
+  const weakest = character
+    ? resistances
+        .filter(([, v]) => v < 25)
+        .sort((a, b) => a[1] - b[1])
+        .map(([label, v]) => `${label} ${v}%`)
+    : [];
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -287,15 +283,15 @@ export function App() {
               Path of Exile 2 · Guia de build
             </p>
             <span className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--dim)]">
-              Patch 0.5.5
+              1.0 · Conquerors of Wraeclast
             </span>
           </div>
           <h1 className="font-display mt-2.5 text-[32px] leading-[1.1] font-bold tracking-tight sm:text-[36px]">
-            Lich de Caos
+            Dutchis, o Assassino
           </h1>
           <p className="mt-2 max-w-md text-[15px] leading-relaxed text-[var(--dim)]">
-            Dreno de Essência + Contágio, do Ato 1 ao endgame. Um passo de cada
-            vez, sempre sabendo o que fazer agora.
+            Sombra de duas adagas, veneno e Escuridão, do Ato 1 ao endgame.
+            Um passo de cada vez, sempre sabendo o que fazer agora.
           </p>
 
           <div className="mt-5 flex flex-wrap items-stretch gap-3">
@@ -345,7 +341,10 @@ export function App() {
                 />
               </div>
               <p className="mt-1.5 text-xs text-[var(--dim)]">
-                Etapa atual: <span className="font-semibold text-[var(--text)]">{stage.label}</span>
+                Ato atual: <span className="font-semibold text-[var(--text)]">{savedStage.label}</span>
+                {viewingOtherStage && (
+                  <span> · consultando {stage.label}</span>
+                )}
               </p>
             </div>
           </div>
@@ -372,7 +371,7 @@ export function App() {
                 onClick={() => setActiveTab(id)}
                 className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition-colors ${
                   active
-                    ? "bg-[var(--accent-strong)] text-[var(--accent-ink)] shadow-[var(--shadow-card)]"
+                    ? "bg-[var(--accent-strong)] text-[var(--on-accent)] shadow-[var(--shadow-card)]"
                     : "text-[var(--dim)]"
                 }`}
               >
@@ -408,7 +407,7 @@ export function App() {
             <button
               type="button"
               onClick={() => state.refetch()}
-              className="mt-4 rounded-xl bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)] shadow-[var(--shadow-card)]"
+              className="mt-4 rounded-xl bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-bold text-[var(--on-accent)] shadow-[var(--shadow-card)]"
             >
               Tentar de novo
             </button>
@@ -427,6 +426,7 @@ export function App() {
                   <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-[var(--accent)] uppercase">
                     <Target size={14} aria-hidden />
                     Próximo passo · {stage.label}
+                    {viewingOtherStage && <span className="text-[var(--faint)]">· consulta</span>}
                   </p>
                   {nextStep && (
                     <span className="tnum rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-[11px] font-bold text-[var(--dim)]">
@@ -434,6 +434,14 @@ export function App() {
                     </span>
                   )}
                 </div>
+
+                {viewingOtherStage && (
+                  <p className="mt-3 rounded-xl bg-[var(--surface-sunken)] px-3.5 py-2.5 text-sm leading-relaxed text-[var(--dim)]">
+                    Você está só consultando {stage.label}. Seu ato atual
+                    continua {savedStage.label}, e nada muda até você definir
+                    outro ato na Progressão da build.
+                  </p>
+                )}
 
                 {nextStep ? (
                   <>
@@ -449,7 +457,7 @@ export function App() {
                       onClick={() =>
                         stepMutation.mutate({ stepKey: nextStep.key, done: true })
                       }
-                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-strong)] px-4 py-3.5 text-base font-bold text-[var(--accent-ink)] shadow-[var(--shadow-card)] transition-opacity disabled:opacity-60"
+                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-strong)] px-4 py-3.5 text-base font-bold text-[var(--on-accent)] shadow-[var(--shadow-card)] transition-opacity disabled:opacity-60"
                     >
                       Feito, próximo
                       <ArrowRight size={18} aria-hidden />
@@ -463,16 +471,16 @@ export function App() {
                     </h2>
                     <p className="mt-2 text-[15px] leading-relaxed text-[var(--dim)]">
                       {following
-                        ? `Você fechou esta etapa. Quando estiver pronto, avance para ${following.label}.`
+                        ? `Você fechou esta etapa. Consulte ${following.label} e, quando estiver pronto, defina ele como seu ato atual na Progressão da build.`
                         : "Você fechou todas as etapas do guia. Agora é refinar gear e joias no seu ritmo."}
                     </p>
                     {following && (
                       <button
                         type="button"
-                        onClick={() => pickStage(following.id)}
-                        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-strong)] px-4 py-3.5 text-base font-bold text-[var(--accent-ink)] shadow-[var(--shadow-card)]"
+                        onClick={() => viewStage(following.id)}
+                        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-strong)] px-4 py-3.5 text-base font-bold text-[var(--on-accent)] shadow-[var(--shadow-card)]"
                       >
-                        Ir para {following.label}
+                        Consultar {following.label}
                         <ArrowRight size={18} aria-hidden />
                       </button>
                     )}
@@ -495,7 +503,7 @@ export function App() {
                       <span className="block text-[11px] font-bold tracking-[0.12em] text-[var(--faint)] uppercase">
                         Equipamento agora
                       </span>
-                      <span className="font-semibold">{stage.gear[0]}</span>
+                      <span className="font-semibold">{dynamicGear(stage.gear[0] ?? "", character)}</span>
                     </p>
                   </div>
                 </div>
@@ -531,9 +539,9 @@ export function App() {
                   <div>
                     <h2 className="text-[15px] font-bold tracking-tight">Seu personagem</h2>
                     <p className="mt-0.5 text-sm text-[var(--dim)]">
-                      Bruxa Lich · nível{" "}
+                      Dutchis · Sombra rumo a Assassino · nível{" "}
                       <span className="tnum font-semibold text-[var(--text)]">
-                        {state.data?.charLevel ?? 31}
+                        {state.data?.charLevel ?? "—"}
                       </span>
                     </p>
                   </div>
@@ -623,13 +631,13 @@ export function App() {
                   <TriangleAlert size={16} className="mt-0.5 shrink-0 text-[var(--gold)]" aria-hidden />
                   <span>
                     <span className="font-bold">Ainda falta: </span>
-                    {missingGemsText
-                      ? `${missingGemsText}. `
-                      : hasGemLevels
-                        ? "o setup de gemas do Ato 3 já está completo nas suas gemas importadas. "
-                        : ""}
-                    Nenhum item com +nível de magias de caos, e as botas estão sem
-                    velocidade de movimento.
+                    {weakest.length > 0
+                      ? `vida máxima e resistência, começando pelas mais fracas (${weakest.join(", ")}). `
+                      : "resistências em dia por agora; vida máxima continua primeiro. "}
+                    Na campanha, base híbrida de evasão com escudo de energia
+                    ou armadura com escudo de energia, botas com velocidade
+                    de movimento em destaque e, então, adagas com dano físico
+                    e velocidade nas duas mãos.
                   </span>
                 </p>
 
@@ -663,20 +671,22 @@ export function App() {
                 icon={<ListChecks size={16} aria-hidden />}
                 title="Progressão da build"
               />
-              <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+              <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
                 {STAGES.map((s) => {
                   const doneCount = s.steps.filter((st) => doneSet.has(st.key)).length;
                   const complete = doneCount === s.steps.length;
                   const active = s.id === stage.id;
+                  const isCurrent = s.id === savedStage.id;
                   return (
                     <button
                       key={s.id}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => pickStage(s.id)}
+                      aria-label={`Consultar ${s.label}${isCurrent ? " (seu ato atual)" : ""}`}
+                      onClick={() => viewStage(s.id)}
                       className={`rounded-xl px-2 py-3 text-center transition-colors ${
                         active
-                          ? "bg-[var(--accent-strong)] text-[var(--accent-ink)] shadow-[var(--shadow-card)]"
+                          ? "bg-[var(--accent-strong)] text-[var(--on-accent)] shadow-[var(--shadow-card)]"
                           : "border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]"
                       }`}
                     >
@@ -695,13 +705,46 @@ export function App() {
                       >
                         {complete ? "Completa" : doneCount > 0 ? `${doneCount} de ${s.steps.length}` : `${s.steps.length} passos`}
                       </span>
+                      {isCurrent && (
+                        <span
+                          className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold tracking-[0.08em] uppercase ${
+                            active
+                              ? "bg-white/20 text-[var(--on-accent)]"
+                              : "bg-[var(--accent-soft)] text-[var(--accent)]"
+                          }`}
+                        >
+                          Ato atual
+                        </span>
+                      )}
                     </button>
                   );
                 })}
               </div>
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <p className="min-w-52 flex-1 text-sm leading-relaxed text-[var(--dim)]">
+                  Tocar numa etapa é só consulta e não muda seu ato. Seu ato
+                  atual é{" "}
+                  <span className="font-semibold text-[var(--text)]">{savedStage.label}</span>
+                  {viewingOtherStage
+                    ? `; você está consultando ${stage.label}.`
+                    : "."}
+                </p>
+                {viewingOtherStage && (
+                  <button
+                    type="button"
+                    disabled={stageMutation.isPending}
+                    onClick={() => defineCurrentStage(stage.id)}
+                    className="rounded-xl bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] shadow-[var(--shadow-card)] disabled:opacity-60"
+                  >
+                    {stageMutation.isPending
+                      ? "Definindo…"
+                      : `Definir ${stage.label} como meu ato atual`}
+                  </button>
+                )}
+              </div>
               <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-[var(--dim)]">
                 <Swords size={15} className="mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden />
-                {stage.focus}
+                {dynamicFocus(stage.focus, state.data?.charLevel ?? null, character)}
               </p>
             </nav>
 
@@ -763,7 +806,7 @@ export function App() {
                           >
                             {step.title}
                             {isNext && (
-                              <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[var(--accent-ink)] uppercase">
+                              <span className="rounded-full bg-[var(--accent-strong)] px-2 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[var(--on-accent)] uppercase">
                                 É este
                               </span>
                             )}
@@ -866,7 +909,7 @@ export function App() {
                 type="button"
                 disabled={importMutation.isPending}
                 onClick={submitImport}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-strong)] px-4 py-3 text-base font-bold text-[var(--accent-ink)] shadow-[var(--shadow-card)] disabled:opacity-60"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-strong)] px-4 py-3 text-base font-bold text-[var(--on-accent)] shadow-[var(--shadow-card)] disabled:opacity-60"
               >
                 <Import size={17} aria-hidden />
                 {importMutation.isPending ? "Lendo seu personagem…" : "Importar personagem"}
@@ -902,7 +945,9 @@ export function App() {
                     <li key={g.name}>
                       <p className="text-[15px] font-semibold">{g.name}</p>
                       {g.supports && (
-                        <p className="mt-0.5 text-sm text-[var(--dim)]">Suportes: {g.supports}</p>
+                        <p className="mt-0.5 text-sm text-[var(--dim)]">
+                          {g.supportsLabel ?? "Suportes"}: {g.supports}
+                        </p>
                       )}
                       <p className="text-sm text-[var(--dim)]">{g.note}</p>
                     </li>
@@ -927,7 +972,7 @@ export function App() {
                         <span className="tnum grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--surface-alt)] text-xs font-bold text-[var(--dim)]">
                           {i + 1}
                         </span>
-                        {item}
+                        {dynamicGear(item, character)}
                       </li>
                     ))}
                   </ol>
@@ -1033,7 +1078,7 @@ export function App() {
                               {boss.area}
                             </span>
                             {isCurrent && (
-                              <span className="ml-auto rounded-full bg-[var(--accent)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-ink)]">
+                              <span className="ml-auto rounded-full bg-[var(--accent-strong)] px-2.5 py-1 text-[11px] font-bold text-[var(--on-accent)]">
                                 Seu chefe final deste ato
                               </span>
                             )}
@@ -1094,7 +1139,7 @@ export function App() {
                             {boss.whatToDo.map((item) => (
                               <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed">
                                 <CircleCheck size={15} className="mt-0.5 shrink-0 text-[var(--done)]" aria-hidden />
-                                {item}
+                                {dynamicGear(item, character)}
                               </li>
                             ))}
                           </ul>
@@ -1112,9 +1157,9 @@ export function App() {
                   })}
                 </div>
                 <p className="mt-4 text-xs leading-relaxed text-[var(--dim)]">
-                  Dados de dano, fases e áreas do guia de chefes de ato do
-                  RaidDex (patch 0.5.5), com nomes e lugares na localização
-                  oficial em português do jogo.
+                  Danos, fases e áreas dos chefes finais de ato, com nomes e
+                  lugares na localização oficial em português do jogo. Confira
+                  no jogo se algo mudar com atualizações da liga.
                 </p>
               </section>
             )}
@@ -1122,19 +1167,11 @@ export function App() {
             {/* ── Footer ─────────────────────────────────────── */}
             <footer className="mt-10 border-t border-[var(--border)] pt-5">
               <p className="text-xs leading-relaxed text-[var(--dim)]">
-                Baseado no guia{" "}
-                <a
-                  href={GUIDE_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] underline underline-offset-2"
-                >
-                  ED Contagion Lich de DEADRABB1T no Mobalytics
-                  <ExternalLink size={11} aria-hidden />
-                </a>{" "}
-                (patch 0.5.5), com os nomes de magias, itens e lugares na
-                localização oficial em português do jogo. Aqui só entra o
-                essencial de cada etapa; o guia completo continua no link.
+                Guia do Dutchis montado a partir da conversa de build: Assassino
+                de duas adagas, veneno e Escuridão, sem armadilhas. Nomes de
+                habilidades, suportes e lugares na localização oficial em
+                português do jogo. O ato e os passos marcados são sempre seus:
+                importar o personagem nunca muda os dois.
               </p>
               {confirmReset ? (
                 <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-3.5 py-3">

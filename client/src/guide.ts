@@ -1,413 +1,111 @@
-// Build guide reference data for the ED Contagion Lich build, from the
-// Mobalytics guide by DEADRABB1T (updated Dec 3, 2026):
-// https://mobalytics.gg/poe-2/builds/chaos-dot-lich-starter-deadrabbit
-// Gem setups, supports, ascendancy order and quest picks below are the
-// verified per-act data for this build. Copy is written in pt-BR, short.
-// Skill, support, item and place names use the official pt-BR localization
-// of Path of Exile 2, verified on poe2db.tw/pt (game files), Dec 5, 2026.
+// Guia do Dutchis: Sombra rumo a Assassino, duas adagas, veneno e
+// Escuridão (Path of Exile 2 1.0, liga Conquerors of Wraeclast).
+// Nomes na localização oficial em português, conferidos no poe2db.tw/pt
+// e na conversa de build com o Celso (dez/2026). Sem armadilhas:
+// as habilidades da build exigem adaga, então martelo não serve.
 
-export interface GuideStep {
-  key: string;
-  title: string;
-  detail: string;
-}
-
+export interface GuideStep { key: string; title: string; detail: string; }
 export interface Stage {
-  id: string;
-  label: string;
-  shortLabel: string;
-  focus: string;
-  steps: GuideStep[];
-  gemPriority: string[];
-  gems: { name: string; supports: string; note: string }[];
-  gear: string[];
-  extra?: { title: string; body: string };
+  id: string; label: string; shortLabel: string; focus: string;
+  steps: GuideStep[]; gemPriority: string[];
+  gems: { name: string; supports: string; supportsLabel?: string; note: string }[];
+  gear: string[]; extra?: { title: string; body: string };
 }
-
-export const GUIDE_URL =
-  "https://mobalytics.gg/poe-2/builds/chaos-dot-lich-starter-deadrabbit";
 
 export const ROTATION =
-  "Grupo de monstros: Contágio, depois Dreno de Essência, e o efeito se espalha sozinho. Chefe: Desespero e Efígie Sombria, com Atrofia acumulada.";
+  "Grupo: Mortalha para entrar em Furtividade, Lâmina da Noite saindo dela para limpar e acumular Escuridão, Facas Etéreas para empalar. Chefe: repita Mortalha e Facas Etéreas e feche com Golpe da Víbora, que envenena e arranca os empalamentos.";
+
+const CORE_GEMS = [
+  { name: "Golpe da Víbora", supports: "Veneno Ascendente · Área Concentrada", note: "Primeira gema lapidada; dano de alvo único e veneno" },
+  { name: "Facas Etéreas", supports: "Brutalidade I · Recuo I", note: "Empala e prepara o golpe final" },
+  { name: "Lâmina da Noite", supports: "Sintonia com a Eletricidade · Avivamento", note: "Limpeza saindo da Furtividade; acumula Escuridão" },
+  { name: "Mortalha", supports: "Ocultar", note: "Entra em Furtividade e reposiciona" },
+];
+const CORE_PRIORITY = ["Lâmina da Noite", "Golpe da Víbora", "Facas Etéreas", "Mortalha"];
+// Atos 1 e 2, na ordem combinada com o Celso: vida máxima e
+// resistências primeiro (a prioridade entre elas sai dos valores
+// atuais da ficha, via {prioridadeResistencias}), base híbrida na
+// campanha, botas com velocidade de movimento em destaque e só
+// então as adagas.
+const GEAR_EARLY = [
+  "Vida máxima e resistências primeiro, com prioridade para {prioridadeResistencias} (hoje: {resistenciasHoje})",
+  "Base híbrida na campanha: evasão com escudo de energia ou armadura com escudo de energia. Evasão pura é fraca no início e assume depois, nos mapas; armadura pura não é a defesa do Sombra",
+  "Botas com velocidade de movimento, em destaque: é defesa e posicionamento nesta build",
+  "Adagas com dano físico alto e velocidade de ataque (as duas mãos)",
+  "Dano de ataque / dano com adaga em anéis e luvas",
+];
 
 export const STAGES: Stage[] = [
   {
-    id: "act1",
-    label: "Ato 1",
-    shortLabel: "Ato 1",
-    focus: "Montar o combo Dreno de Essência + Contágio e pegar dano nas passivas.",
-    gemPriority: ["Dreno de Essência", "Contágio", "Tormenta Óssea"],
+    id: "act1", label: "Ato 1", shortLabel: "Ato 1",
+    focus: "Dutchis, Sombra nível {nivel} no Acampamento Clearfell, rumo a Assassino: duas adagas, veneno e Escuridão. Monte o núcleo de quatro gemas, pegue Mãos Ágeis nas passivas e priorize vida máxima e suas resistências mais fracas hoje, com prioridade para {prioridadeResistencias} ({resistenciasHoje}).",
+    gemPriority: CORE_PRIORITY,
     steps: [
-      {
-        key: "a1-unearth",
-        title: "Comece com Desenterrar",
-        detail:
-          "É a primeira magia do setup do Ato 1. Segura os primeiros níveis até o combo principal montar.",
-      },
-      {
-        key: "a1-contagion",
-        title: "Pegue Contágio e limpe com ele",
-        detail: "Suportes: Desencadeamento e Área Amplificada I. É sua limpeza no começo do jogo.",
-      },
-      {
-        key: "a1-volcano",
-        title: "Use Vulcão no alvo único",
-        detail: "Suporte: Germinar I. O Vulcão segura os chefes até o Dreno de Essência chegar.",
-      },
-      {
-        key: "a1-essence-drain",
-        title: "Monte o Dreno de Essência (nível 3)",
-        detail:
-          "Sua magia principal da build inteira. Suportes: Aflição Rápida I e Zênite I.",
-      },
-      {
-        key: "a1-bonestorm",
-        title: "Adicione Tormenta Óssea (nível 5)",
-        detail: "Suportes: Germinar I e Zênite I. Entra como segundo dano forte.",
-      },
-      {
-        key: "a1-swarm",
-        title: "Enxame Voraz com Corrosão",
-        detail: "Magia de apoio do setup do Ato 1, com o suporte Corrosão.",
-      },
-      {
-        key: "a1-passives",
-        title: "Passivas: dano primeiro",
-        detail:
-          "Priorize os nós de dano de caos e de magia. Escudo de Energia vem depois, quando o equipamento tiver escudo de energia.",
-      },
-      {
-        key: "a1-vendors",
-        title: "Cheque os vendedores sempre",
-        detail:
-          "Procure varinha com +nível de magias de caos e botas com velocidade de movimento. A regex do vendedor está nos detalhes da etapa.",
-      },
-      {
-        key: "a1-rewards",
-        title: "Pegue as recompensas boas do ato",
-        detail:
-          "Orbe Real no Cemitério dos Eternos, amuleto na Tumba da Consorte, gema de habilidade nível 5 nas Muralhas da Mansão e Orbe da Alquimia na Mansão de Ogham.",
-      },
+      { key: "d1-viper", title: "Golpe da Víbora é sua primeira gema", detail: "Já lapidada primeiro, como combinado. Suportes alvo: Veneno Ascendente e Área Concentrada. É o golpe de alvo único: envenena e arranca os empalamentos das Facas Etéreas." },
+      { key: "d1-shroud", title: "Mortalha com Ocultar: o botão da Furtividade", detail: "A Mortalha te coloca em Furtividade e reposiciona. Toda emboscada começa nela: entre escondido, saia atacando. Suporte alvo: Ocultar." },
+      { key: "d1-knives", title: "Facas Etéreas com Brutalidade I e Recuo I", detail: "Arremessa o leque de adagas e empala os inimigos. Em Furtividade, prepara o terreno sem se expor; depois o Golpe da Víbora colhe o empalamento." },
+      { key: "d1-blade", title: "Lâmina da Noite vira sua limpeza", detail: "Suportes alvo: Sintonia com a Eletricidade e Avivamento. Saindo da Furtividade ela avança e corta a área inteira, espalha Escuridão e, nas mortes, acumula Escuridão para a próxima emboscada." },
+      { key: "d1-passives", title: "Passivas: Mãos Ágeis primeiro, pelo lado da Sombra", detail: "Comece pelo lado da Sombra até o notável Mãos Ágeis (8% de velocidade de habilidades, +5 de Destreza e Inteligência). Depois Pontos Fracos e Ataque de Concussão. Prioridade da campanha: dano de ataque e de adaga, velocidade de habilidades e de ataque, empalamento e veneno; defesa logo depois." },
+      { key: "d1-daggers", title: "Duas adagas com dano físico e velocidade", detail: "Arma é o maior ganho de dano agora: adaga nas duas mãos, dano físico e velocidade de ataque acima de tudo. Martelo não serve nesta build, porque as habilidades exigem adaga." },
+      { key: "d1-resist", title: "Suba suas resistências mais fracas", detail: "Suas resistências hoje: {resistenciasHoje}. Prioridade agora: {prioridadeResistencias}. Procure essas resistências em peças e encaixes, sem perder vida máxima, e prefira base híbrida de evasão com escudo de energia ou armadura com escudo de energia." },
+      { key: "d1-geonor", title: "Antes do Conde Geonor: resistência a gelo", detail: "A chefe opcional Beira, em Clearfell, dá +10% de resistência a gelo permanente. Pegue antes da Mansão de Ogham e entre na luta com frascos cheios; detalhes na aba Chefes." },
     ],
-    gems: [
-      { name: "Desenterrar", supports: "", note: "Utilidade do setup inicial" },
-      { name: "Contágio", supports: "Desencadeamento · Área Amplificada I", note: "Sua limpeza" },
-      { name: "Vulcão", supports: "Germinar I", note: "Alvo único no começo" },
-      { name: "Dreno de Essência", supports: "Aflição Rápida I · Zênite I", note: "Libera no nível 3, magia principal" },
-      { name: "Enxame Voraz", supports: "Corrosão", note: "Apoio" },
-      { name: "Tormenta Óssea", supports: "Germinar I · Zênite I", note: "Libera no nível 5" },
-    ],
-    gear: [
-      "+Nível de magias de caos",
-      "Dano de magia / Dano de caos",
-      "Vida máxima",
-      "Resistência a gelo",
-    ],
-    extra: {
-      title: "Regex do vendedor (Ato 1, cliente em português)",
-      body: "Vida Máxima|Velocidade de Movimento|Dano de Caos|Dano de Magia|Escudo de Energia",
-    },
+    gems: CORE_GEMS, gear: GEAR_EARLY,
+    extra: { title: "Busca no vendedor (cliente em português)", body: "Vida Máxima|Resistência|Velocidade de Movimento|Dano Físico|Velocidade de Ataque" },
   },
   {
-    id: "act2",
-    label: "Ato 2",
-    shortLabel: "Ato 2",
-    focus: "Fortalecer a Tormenta Óssea, abrir encaixe com Orbe do Joalheiro e pegar a primeira ascendência.",
-    gemPriority: ["Dreno de Essência", "Tormenta Óssea", "Contágio"],
+    id: "act2", label: "Ato 2", shortLabel: "Ato 2",
+    focus: "Nível {nivel}: o núcleo de quatro gemas segue igual. O salto vem de adagas melhores, suportes novos nos encaixes que abrirem e da primeira ascendência rumo a Assassino.",
+    gemPriority: CORE_PRIORITY,
     steps: [
-      {
-        key: "a2-medallion",
-        title: "Medalhão: escolha cargas de patuá",
-        detail:
-          "No Vale dos Titãs, a recompensa certa para esta build é o ganho de cargas de patuá aumentado.",
-      },
-      {
-        key: "a2-jeweller-bonestorm",
-        title: "Orbe do Joalheiro Menor na Tormenta Óssea",
-        detail: "O orbe do Sertão dos Mastodontes vai na Tormenta Óssea, abrindo espaço para mais um suporte.",
-      },
-      {
-        key: "a2-living-lightning",
-        title: "Tormenta Óssea ganha Relâmpago Vivo",
-        detail: "É o novo suporte da Tormenta Óssea neste ato.",
-      },
-      {
-        key: "a2-chain",
-        title: "Propagação II no Dreno de Essência",
-        detail: "Outro Orbe do Joalheiro Menor adiciona Propagação II ao Dreno de Essência.",
-      },
-      {
-        key: "a2-swarm",
-        title: "Enxame Voraz segue com Corrosão",
-        detail: "Sem mudança aqui: o enxame continua de apoio com Corrosão.",
-      },
-      {
-        key: "a2-ascendancy",
-        title: "Ascendência Lich: Forma Desalmada primeiro",
-        detail: "Na primeira provação, o primeiro ponto da Lich é Forma Desalmada.",
-      },
-      {
-        key: "a2-jeweller-reward",
-        title: "Pegue o Orbe do Joalheiro Menor dos Santuários Enterrados",
-        detail: "Recompensa importante do ato, junto do item único aleatório do Vale dos Titãs.",
-      },
+      { key: "d2-daggers", title: "Troque as adagas a cada base nova", detail: "Confira vendedores e quedas sempre: dano físico e velocidade de ataque nas duas adagas valem mais que qualquer outro afixo neste ponto." },
+      { key: "d2-sockets", title: "Encaixe novo vai para a Lâmina da Noite e o Golpe da Víbora", detail: "Quando abrir encaixe de suporte, priorize suas duas habilidades de dano. Mantenha os suportes alvo do Ato 1 e suba o tier quando o jogo oferecer." },
+      { key: "d2-passives", title: "Passivas: dano, velocidade, empalamento e veneno", detail: "Depois de Mãos Ágeis, Pontos Fracos e Ataque de Concussão, siga dano de ataque e de adaga, velocidade de habilidades e de ataque, empalamento e veneno. Defesa entra logo depois, sem deixar a vida para trás." },
+      { key: "d2-ascendancy", title: "Primeira ascendência: Assassino", detail: "Na primeira provação, escolha a ascendência Assassino e os pontos que reforçam Furtividade, emboscada, Escuridão e veneno, na ordem que a tela apresentar. Sem armadilhas: a rota é adaga na mão." },
+      { key: "d2-resist", title: "Resistências: confira depois da troca de ato", detail: "Suas resistências hoje: Fogo {fogo}%, Frio {gelo}%, Elétrica {raio}% e Caos {caos}%. A penalidade do ato novo derruba os números; reponha primeiro a mais fraca. O santuário das Irmãs de Garukhan, nas Torres de Deshar, dá +10% de resistência elétrica permanente, ótimo antes da Jamanra." },
+      { key: "d2-boots", title: "Botas com velocidade de movimento", detail: "Velocidade de movimento é defesa nesta build: entrar, emboscar e sair antes da resposta. Um par com 20% ou mais muda o ato." },
     ],
-    gems: [
-      { name: "Dreno de Essência", supports: "Aflição Rápida I · Zênite I · Propagação II", note: "Magia principal" },
-      { name: "Contágio", supports: "Desencadeamento · Área Amplificada I", note: "Igual ao Ato 1" },
-      { name: "Tormenta Óssea", supports: "Germinar I · Zênite I · Relâmpago Vivo", note: "Ganha força neste ato" },
-      { name: "Enxame Voraz", supports: "Corrosão", note: "Apoio" },
-    ],
-    gear: [
-      "+Nível de magias de caos",
-      "Dano de magia / Dano de caos",
-      "Vida máxima",
-      "Resistência a gelo",
-    ],
+    gems: CORE_GEMS, gear: GEAR_EARLY,
   },
   {
-    id: "act3",
-    label: "Ato 3",
-    shortLabel: "Ato 3",
-    focus: "Início do Ato 3, nível 36: Efígie Sombria já está no nível 9. A virada agora é completar o setup de caos puro, aposentar o kit de transição e corrigir as resistências negativas.",
-    gemPriority: [
-      "Dreno de Essência",
-      "Efígie Sombria",
-      "Desespero",
-      "Blasfêmia",
-      "Grilhões Temporais",
-      "Contágio",
-    ],
+    id: "act3", label: "Ato 3", shortLabel: "Ato 3",
+    focus: "Nível {nivel}: mesmo núcleo, dano maior. Adagas e suportes acompanham o nível, resistências equilibradas e a segunda ascendência do Assassino.",
+    gemPriority: CORE_PRIORITY,
     steps: [
-      {
-        key: "a3-effigy",
-        title: "Gema nível 9: Efígie Sombria e Desespero",
-        detail:
-          "É a virada do Ato 3. Efígie Sombria já está no nível 9. Agora pegue o Desespero e aposente o kit de transição: Desenterrar, Enfraquecer e os esqueletos do cetro. Efígie Sombria: Excesso I, Totens Emergenciais I e Envenenamento I. Desespero: Maldição Intensificada e Feitiço Decadente.",
-      },
-      {
-        key: "a3-resist",
-        title: "Corrija as resistências de Raio e Gelo",
-        detail:
-          "Hoje Raio está em -19% e Gelo em -7%. Troque peças, use runas ou encaixes até as duas ficarem positivas. Fogo em 18% e Caos em 13% seguram por enquanto.",
-      },
-      {
-        key: "a3-chaos-levels",
-        title: "Busque +nível de magias de caos",
-        detail:
-          "Nenhum item seu traz esse modificador hoje. Varinha ou foco e amuleto com +nível de magias de caos são o maior ganho de dano disponível agora.",
-      },
-      {
-        key: "a3-boots",
-        title: "Botas com velocidade de movimento",
-        detail:
-          "Suas botas atuais não têm velocidade de movimento. Um par com 20% ou mais muda o ritmo do ato inteiro.",
-      },
-      {
-        key: "a3-tier2",
-        title: "Suba os suportes para o tier II",
-        detail:
-          "Dreno de Essência: Aflição Rápida II, Zênite II e Propagação II. Contágio: Área Amplificada II e Congelamento Caótico, mantendo Desencadeamento.",
-      },
-      {
-        key: "a3-blasphemy",
-        title: "Blasfêmia com Grilhões Temporais",
-        detail: "A maldição vira aura: Grilhões Temporais rodando o tempo todo via Blasfêmia. Seu Espírito tem só 8 livre, então confira o custo de reserva ao montar: pode ser preciso liberar espírito aposentando os esqueletos antes.",
-      },
-      {
-        key: "a3-venom",
-        title: "Tônico Venenoso: escolha resistência a atordoamento",
-        detail: "Nas Criptas Venenosas, a recompensa certa para esta build é a resistência-limite a atordoamento aumentada.",
-      },
-      {
-        key: "a3-flask",
-        title: "Frasco: recuperação do frasco de vida por enquanto",
-        detail: "Pegue a recuperação do frasco de vida agora. A troca para mana fica para o endgame.",
-      },
-      {
-        key: "a3-ascendancy",
-        title: "Segunda ascendência: Vida Eterna",
-        detail: "O segundo ponto da Lich é Vida Eterna, o coração da defesa da build.",
-      },
+      { key: "d3-gems", title: "Suba os suportes de tier", detail: "Troque os suportes do núcleo pelas versões de tier maior quando aparecerem, começando por Lâmina da Noite e Golpe da Víbora. Nível de gema principal também é dano direto: mantenha as quatro no teto que seu nível permite." },
+      { key: "d3-daggers", title: "Adagas: dano físico, velocidade e crítico", detail: "Além de dano físico e velocidade de ataque, chance e dano crítico começam a pesar. Dano de ataque em anéis e luvas acompanha." },
+      { key: "d3-resist", title: "Equilibre as três resistências elementais", detail: "Suas resistências hoje: {resistenciasHoje}. Mire as três elementais altas e equilibradas, com prioridade para {prioridadeResistencias}, e mantenha o caos positivo." },
+      { key: "d3-ascendancy", title: "Segunda ascendência do Assassino", detail: "Reforce o que a build já faz: Furtividade, Escuridão, veneno e emboscada. Se um ponto oferecer defesa sem custar o núcleo, ele vale mais que dano marginal." },
+      { key: "d3-defense", title: "Defesa: vida, evasão e escudo de energia", detail: "Você luta de perto: vida máxima em todas as peças que der, evasão e escudo de energia nas bases. Frasco de vida no tier atual, sempre." },
     ],
-    gems: [
-      { name: "Dreno de Essência", supports: "Aflição Rápida II · Zênite II · Propagação II", note: "Magia principal" },
-      { name: "Contágio", supports: "Desencadeamento · Área Amplificada II · Congelamento Caótico", note: "Espalha o efeito" },
-      { name: "Efígie Sombria", supports: "Excesso I · Totens Emergenciais I · Envenenamento I", note: "Já está no nível 9" },
-      { name: "Desespero", supports: "Maldição Intensificada · Feitiço Decadente", note: "Entra no nível 31" },
-      { name: "Blasfêmia", supports: "Grilhões Temporais", note: "Maldição em forma de aura" },
-    ],
-    gear: [
-      "Resistência a raio e a gelo (negativas hoje)",
-      "+Nível de magias de caos na varinha ou foco e no amuleto",
-      "Velocidade de movimento nas botas",
-      "Vida máxima",
-      "Dano de magia / Dano de caos",
-    ],
+    gems: CORE_GEMS,
+    gear: ["Adagas com dano físico, velocidade de ataque e crítico", "Resistências elementais equilibradas e caos positivo", "Vida máxima", "Velocidade de movimento nas botas", "Dano de ataque / dano com adaga em anéis e luvas", "Evasão e escudo de energia nas bases"],
   },
   {
-    id: "act4",
-    label: "Ato 4 ao Endgame",
-    shortLabel: "Ato 4+",
-    focus: "Mesmo setup do Ato 3, com Conjuração Calculada e equipamento de escudo de energia alto entrando.",
-    gemPriority: [
-      "Dreno de Essência",
-      "Efígie Sombria",
-      "Desespero",
-      "Blasfêmia",
-      "Grilhões Temporais",
-      "Contágio",
-    ],
+    id: "act4", label: "Ato 4", shortLabel: "Ato 4",
+    focus: "Nível {nivel}: reta final da campanha. Núcleo fechado, resistências mirando o teto e adagas no melhor dano físico que aparecer.",
+    gemPriority: CORE_PRIORITY,
     steps: [
-      {
-        key: "a4-resist",
-        title: "Recompensas do Ato 4: resistências",
-        detail: "A escolha certa para esta build neste ato é resistências.",
-      },
-      {
-        key: "a4-considered",
-        title: "Conjuração Calculada no Dreno de Essência",
-        detail:
-          "O Orbe do Joalheiro Maior de Ngakanu abre o encaixe para Conjuração Calculada no Dreno de Essência.",
-      },
-      {
-        key: "a4-keep",
-        title: "Mantenha o setup do Ato 3",
-        detail:
-          "Nada muda nas gemas: Dreno de Essência, Contágio, Efígie Sombria, Blasfêmia com Grilhões Temporais e Desespero seguem iguais.",
-      },
-      {
-        key: "a4-esgear",
-        title: "Equipamento de escudo de energia alto entra na prioridade",
-        detail:
-          "Depois de resistência a gelo, peças com escudo de energia alto sobem na lista de compras e trocas.",
-      },
-      {
-        key: "a4-maps",
-        title: "Entre nos mapas",
-        detail: "Com o setup fechado, a progressão segue para os mapas e o endgame de vida cheia.",
-      },
+      { key: "d4-resist", title: "Resistências mirando o teto de 75%", detail: "Suas resistências hoje: Fogo {fogo}%, Frio {gelo}%, Elétrica {raio}% e Caos {caos}%. Com a penalidade do ato, reponha o que caiu antes de avançar." },
+      { key: "d4-daggers", title: "Melhores adagas da campanha", detail: "Dano físico e velocidade de ataque nas duas mãos, crítico em seguida. É o investimento que atravessa para os mapas." },
+      { key: "d4-ascendancy", title: "Terceira ascendência do Assassino", detail: "Complete a rota de Furtividade, Escuridão e veneno. A última provação fecha a ascendência já pensando nos mapas." },
+      { key: "d4-maps-prep", title: "Prepare a entrada nos mapas", detail: "Frascos no tier atual, resistências altas, vida sólida e o combo ensaiado: Mortalha, Lâmina da Noite, Facas Etéreas, Golpe da Víbora." },
     ],
-    gems: [
-      { name: "Dreno de Essência", supports: "Aflição Rápida II · Zênite II · Propagação II · Conjuração Calculada", note: "Magia principal" },
-      { name: "Contágio", supports: "Desencadeamento · Área Amplificada II · Congelamento Caótico", note: "Espalha o efeito" },
-      { name: "Efígie Sombria", supports: "Excesso I · Totens Emergenciais I · Envenenamento I", note: "Alvo único" },
-      { name: "Desespero", supports: "Maldição Intensificada · Feitiço Decadente", note: "Maldição de chefe" },
-      { name: "Blasfêmia", supports: "Grilhões Temporais", note: "Maldição em forma de aura" },
-    ],
-    gear: [
-      "+Nível de magias de caos",
-      "Dano de magia / Dano de caos",
-      "Vida máxima",
-      "Resistência a gelo",
-      "Equipamento com escudo de energia alto",
-    ],
+    gems: CORE_GEMS,
+    gear: ["Adagas com dano físico alto, velocidade e crítico", "Resistências elementais perto do teto de 75%", "Vida máxima", "Velocidade de movimento nas botas", "Dano de ataque e crítico em anéis, luvas e amuleto"],
   },
   {
-    id: "endgame",
-    label: "Endgame Vida Cheia",
-    shortLabel: "Endgame",
-    focus: "Setup completo em volta do Desdém de Atziri, com a ascendência fechada por fases.",
-    gemPriority: [
-      "Dreno de Essência",
-      "Efígie Sombria",
-      "Desespero",
-      "Blasfêmia",
-      "Grilhões Temporais",
-      "Contágio",
-    ],
+    id: "endgame", label: "Endgame", shortLabel: "Endgame",
+    focus: "Nível {nivel}: mapas com o mesmo núcleo. O refinamento é adaga, crítico, veneno e defesa, sem trocar a identidade da build.",
+    gemPriority: CORE_PRIORITY,
     steps: [
-      {
-        key: "eg-setup",
-        title: "Monte o setup completo de magias",
-        detail:
-          "Dreno de Essência, Seta Caótica, Contágio, Efígie Sombria, Blasfêmia com Grilhões Temporais, Desespero, Presença Atrofiante, Signo do Poder e Convalescença.",
-      },
-      {
-        key: "eg-atziri",
-        title: "Item central: Desdém de Atziri",
-        detail: "É a peça em volta da qual a defesa do endgame de vida cheia se organiza.",
-      },
-      {
-        key: "eg-asc-maps",
-        title: "Ascendência: Romper a Alma nos mapas iniciais",
-        detail:
-          "A ordem completa é Forma Desalmada, Vida Eterna, Potencialização Sobrenatural e Romper a Alma no início dos mapas.",
-      },
-      {
-        key: "eg-asc-late",
-        title: "Endgame tardio: Filactério Cristalino",
-        detail: "O último ajuste da ascendência, Filactério Cristalino, fica para o endgame tardio.",
-      },
-      {
-        key: "eg-flask",
-        title: "Troque o frasco para mana",
-        detail: "No endgame, a recompensa de frasco muda de recuperação do frasco de vida para mana.",
-      },
-      {
-        key: "eg-es",
-        title: "Meta: 10 mil ou mais de escudo de energia",
-        detail:
-          "Bases de escudo de energia alto e os nós de escudo de energia máximo levam a build para 10 mil de escudo de energia ou mais, com recarga rápida.",
-      },
+      { key: "d5-ascendancy", title: "Feche a ascendência do Assassino", detail: "Última provação: complete os pontos de Furtividade, Escuridão, veneno e emboscada." },
+      { key: "d5-daggers", title: "Adagas de endgame", detail: "Dano físico, velocidade de ataque e crítico nas duas mãos. Cada troca de adaga é o maior salto de dano disponível." },
+      { key: "d5-defense", title: "Defesa para mapear sem cair", detail: "Resistências no teto, caos positivo, vida alta e camadas de evasão e escudo de energia. Morte em mapa custa o mapa e a experiência." },
+      { key: "d5-refine", title: "Refine veneno, empalamento e Escuridão", detail: "Com a base fechada, o ganho vem de magnitude de veneno, empalamento e dos nós que alimentam a emboscada saindo da Furtividade." },
     ],
-    gems: [
-      { name: "Dreno de Essência", supports: "", note: "Dano principal" },
-      { name: "Seta Caótica", supports: "", note: "Parte do setup final" },
-      { name: "Contágio", supports: "", note: "Espalha o efeito" },
-      { name: "Efígie Sombria", supports: "", note: "Alvo único" },
-      { name: "Blasfêmia", supports: "Grilhões Temporais", note: "Maldição em forma de aura" },
-      { name: "Desespero", supports: "", note: "Maldição de chefe" },
-      { name: "Presença Atrofiante", supports: "", note: "Aplica Atrofia por presença" },
-      { name: "Signo do Poder", supports: "", note: "Parte do setup final" },
-      { name: "Convalescença", supports: "", note: "Recuperação de escudo de energia" },
-    ],
-    gear: [
-      "Desdém de Atziri (item central)",
-      "Escudo de energia alto em todas as peças",
-      "+Nível de magias de caos",
-      "Dano de magia / Dano de caos",
-      "Taxa de recarga do escudo de energia",
-    ],
-  },
-  {
-    id: "lowlife",
-    label: "Endgame Vida Baixa (opcional)",
-    shortLabel: "Vida Baixa",
-    focus: "Variante de alto investimento. Só entre aqui se quiser gastar bastante na build.",
-    gemPriority: ["Dreno de Essência", "Efígie Sombria", "Desespero", "Contágio"],
-    steps: [
-      {
-        key: "ll-variant",
-        title: "Entenda a variante antes de trocar",
-        detail:
-          "Vida Baixa é a versão de alto investimento da build. O padrão recomendado continua sendo o de vida cheia.",
-      },
-      {
-        key: "ll-trick",
-        title: "O truque da Vida Baixa",
-        detail:
-          "A variante aproveita bônus de vida baixa de itens e suportes como Execução III, Olhar de Tecrod e o ungido Rajada Final.",
-      },
-      {
-        key: "ll-cast",
-        title: "Velocidade de conjuração e recarga bem altas",
-        detail:
-          "Mesmo na variante de vida baixa, a base continua sendo escudo de energia alto com recarga rápida.",
-      },
-    ],
-    gems: [
-      { name: "Dreno de Essência", supports: "", note: "Dano principal" },
-      { name: "Contágio", supports: "", note: "Espalha o efeito" },
-      { name: "Efígie Sombria", supports: "", note: "Alvo único com Desespero" },
-      { name: "Desespero", supports: "", note: "Maldição de chefe" },
-    ],
-    gear: [
-      "Olhar de Tecrod",
-      "Escudo de energia alto",
-      "Velocidade de conjuração",
-      "Taxa de recarga do escudo de energia",
-    ],
+    gems: CORE_GEMS,
+    gear: ["Adagas com dano físico, velocidade e crítico altos", "Resistências no teto e caos positivo", "Vida máxima e camadas de evasão / escudo de energia", "Magnitude de veneno e empalamento", "Velocidade de movimento nas botas"],
   },
 ];
 
@@ -415,7 +113,7 @@ export const STAGES: Stage[] = [
 // Coisas práticas que o jogo não explica na tela. Fontes verificadas em
 // dez/2026: guia de iniciantes do Guides Factory (dodge roll, corrida,
 // frascos, checkpoints, aviso vermelho de chefe) e guia de chefes de ato
-// do RaidDex (patch 0.5.5). Ver DATA-PLAN.md.
+// do RaidDex (campanha). Ver DATA-PLAN.md.
 export interface GameplayTip {
   key: string;
   category: string;
@@ -486,7 +184,7 @@ export const GAMEPLAY_TIPS: GameplayTip[] = [
 // ── Chefes finais de ato ──────────────────────────────────────────
 // Um cartão por chefe final: dano principal, resistência que ajuda, a
 // mecânica que mata e o que fazer na hora. Dados do guia de chefes de
-// ato do RaidDex (patch 0.5.5), com nomes e lugares na localização
+// ato do RaidDex (campanha), com nomes e lugares na localização
 // oficial em português verificados no poe2db.tw/pt. Ver DATA-PLAN.md.
 export interface ActBoss {
   key: string;
@@ -586,17 +284,64 @@ export const ACT_BOSSES: ActBoss[] = [
     whatToDo: [
       "Fique atrás dele: a maioria dos golpes grandes acerta só a frente.",
       "Ele fugiu para a arena redonda de pedra? A luta não acabou: segue ele e continua.",
-      "Na fase final, lute pelo meio da arena e saia do chão queimando na hora, sem terminar a conjuração.",
+      "Na fase final, lute pelo meio da arena e saia do chão queimando na hora, sem terminar a habilidade.",
       "Marcador vermelho no chão é onde o próximo impacto cai: anda para fora antes de atacar de novo.",
     ],
     prep: "Nos Salões dos Mortos, os três testes dão atributo ou +5% numa resistência à sua escolha. Chegue perto do nível 53, com os frascos no tier atual.",
   },
 ];
 
-export function stageById(id: string): Stage {
-  return STAGES.find((s) => s.id === id) ?? STAGES[0]!;
+
+// ── Textos que citam números do personagem ────────────────────────
+export interface CharacterNumbers {
+  spiritFree: number; resFire: number; resCold: number;
+  resLightning: number; resChaos: number;
+}
+// Ficha inicial do Dutchis (captura de 13/dez/2026), usada só como
+// reserva enquanto nenhum snapshot foi importado.
+const DEFAULT_NUMBERS: CharacterNumbers = {
+  spiritFree: 0, resFire: 10, resCold: 10, resLightning: 0, resChaos: 0,
+};
+
+// As duas resistências mais fracas abaixo de 25%, da mais fraca para
+// a menos fraca: é a prioridade de gear de hoje, derivada da ficha
+// importada. Quando uma importação subir essas resistências, a
+// prioridade muda sozinha; sem nenhuma abaixo de 25%, vira manter o
+// equilíbrio. Nenhum texto do guia fixa uma resistência como zerada.
+function resistancePriority(c: CharacterNumbers): string {
+  const entries: [string, number][] = [
+    ["fogo", c.resFire],
+    ["frio", c.resCold],
+    ["elétrica", c.resLightning],
+    ["caos", c.resChaos],
+  ];
+  const weakest = entries
+    .filter(([, value]) => value < 25)
+    .sort((a, b) => a[1] - b[1])
+    .slice(0, 2);
+  if (weakest.length === 0) return "manter as quatro resistências equilibradas";
+  return weakest.map(([label, value]) => `${label} (${value}%)`).join(" e ");
 }
 
+export function dynamicStepDetail(_key: string, detail: string, character: CharacterNumbers | null): string {
+  const c = character ?? DEFAULT_NUMBERS;
+  return detail
+    .replaceAll("{resistenciasHoje}", `Fogo ${c.resFire}%, Frio ${c.resCold}%, Elétrica ${c.resLightning}% e Caos ${c.resChaos}%`)
+    .replaceAll("{prioridadeResistencias}", resistancePriority(c))
+    .replaceAll("{fogo}", String(c.resFire))
+    .replaceAll("{gelo}", String(c.resCold))
+    .replaceAll("{raio}", String(c.resLightning))
+    .replaceAll("{caos}", String(c.resChaos))
+    .replaceAll("{espirito}", String(c.spiritFree));
+}
+export function dynamicFocus(focus: string, charLevel: number | null, character?: CharacterNumbers | null): string {
+  return dynamicStepDetail("", focus, character ?? null)
+    .replace("{nivel}", charLevel != null ? String(charLevel) : "7");
+}
+export function dynamicGear(item: string, character: CharacterNumbers | null): string {
+  return dynamicStepDetail("", item, character);
+}
+export function stageById(id: string): Stage { return STAGES.find((s) => s.id === id) ?? STAGES[0]!; }
 export function nextStage(id: string): Stage | null {
   const idx = STAGES.findIndex((s) => s.id === id);
   if (idx < 0 || idx >= STAGES.length - 1) return null;

@@ -38,6 +38,7 @@
   --accent-strong: #5534b8;
   --accent-soft: #e7defa;
   --accent-ink: #ffffff;
+  --on-accent: #ffffff;
   --gold: #9a7414;
   --gold-soft: #f3e9c8;
   --done: #4e7d0e;
@@ -72,6 +73,7 @@
     --accent-strong: #7c5cd6;
     --accent-soft: #2a2145;
     --accent-ink: #ffffff;
+    --on-accent: #ffffff;
     --gold: #d9b45c;
     --gold-soft: #33290f;
     --done: #a3d635;

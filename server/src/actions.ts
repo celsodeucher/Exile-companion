@@ -1,5 +1,5 @@
 // Actions for Exile Companion: the user's own progression state for the
-// ED Contagion Lich build. The guide content is static reference data in the
+// Dutchis, Sombra rumo a Assassino (duas adagas, veneno e Escuridão). The guide content is static reference data in the
 // client; these actions only persist what Celso has done and where he is.
 
 import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk";
@@ -83,7 +83,7 @@ const EXTRACTION_PROMPT = `Você vai receber o conteúdo decodificado de um cód
 Onde encontrar cada dado:
 - Nível do personagem: atributo level da tag <Build>.
 - Vida, Mana, Escudo de Energia, Espírito total e Espírito livre (não reservado), e as resistências a Fogo, Gelo, Raio e Caos: tags <PlayerStat> com stat="Life", "Mana", "EnergyShield", "Spirit", "SpiritUnreserved", "FireResist", "ColdResist", "LightningResist", "ChaosResist". Use os valores calculados dessas tags.
-- Gemas principais: na seção <Skills>, os elementos <Gem> cujo skillId NÃO contém "Support" são as gemas de habilidade; os que contêm "Support" são gemas de suporte e devem ficar de fora. Ignore gemas com nameSpec vazio. Se a mesma gema aparecer mais de uma vez, liste uma vez só, com o maior nível. Para cada gema principal, retorne o nível (atributo level) e o nome na localização oficial em português do jogo, usando este mapa para as gemas desta build: Essence Drain = Dreno de Essência; Contagion = Contágio; Dark Effigy = Efígie Sombria; Despair = Desespero; Blasphemy = Blasfêmia; Temporal Chains = Grilhões Temporais; Withering Presence = Presença Atrofiante; Convalescence = Convalescença; Enfeeble = Enfraquecer; Unearth = Desenterrar; Volatile Dead = Mortos Voláteis; Bonestorm = Tormenta Óssea; Volcano = Vulcão; Chaos Bolt = Seta Caótica; Sigil of Power = Signo do Poder; Skeletal Warrior = Guerreiro Esquelético; Skeletal Sniper = Atirador Esquelético; Skeletal Arsonist = Incendiário Esquelético; Bone Cage = Jaula de Ossos; Ravenous Swarm = Enxame Voraz. Para qualquer outra gema principal fora do mapa, use o nome oficial em português se souber; se não souber, mantenha o nome do XML.
+- Gemas principais: na seção <Skills>, os elementos <Gem> cujo skillId NÃO contém "Support" são as gemas de habilidade; os que contêm "Support" são gemas de suporte e devem ficar de fora. Ignore gemas com nameSpec vazio. Se a mesma gema aparecer mais de uma vez, liste uma vez só, com o maior nível. Para cada gema principal, retorne o nível (atributo level) e o nome na localização oficial em português do jogo, usando este mapa para as gemas desta build: Viper Strike = Golpe da Víbora; Ethereal Knives = Facas Etéreas; Blade of Night = Lâmina da Noite; Shroud = Mortalha; Pestilent Volley = Saraivada Pestilenta. Para qualquer outra gema principal fora do mapa, use o nome oficial em português se souber; se não souber, mantenha o nome do XML.
 Conteúdo decodificado:
 `;
 
@@ -326,6 +326,39 @@ export const Actions = {
           .insert(schema.profile)
           .values({ id: 1, stage: "act1", charLevel: args.level });
       }
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  startNewCharacter: defineAction({
+    description:
+      "Replaces the saved character with a new one: clears all checked steps, sets stage and level, and stores the new snapshot. Used once when the user starts a new character and retires the old guide.",
+    request: z.object({
+      charLevel: z.number().int().min(1).max(100),
+      stage: z.enum(STAGES),
+      character: characterShape,
+    }),
+    response: okResponse,
+    handler: async (ctx, args): Promise<z.infer<typeof okResponse>> => {
+      const db = ctx.db<typeof schema>();
+      await db.delete(schema.stepProgress);
+      const existing = await loadProfile(ctx);
+      if (existing) {
+        await db
+          .update(schema.profile)
+          .set({ stage: args.stage, charLevel: args.charLevel, lastImportAt: null, updatedAt: new Date() })
+          .where(eq(schema.profile.id, existing.id));
+      } else {
+        await db.insert(schema.profile).values({ id: 1, stage: args.stage, charLevel: args.charLevel });
+      }
+      await db
+        .insert(schema.character)
+        .values({ id: 1, ...args.character, gemLevels: null })
+        .onConflictDoUpdate({
+          target: schema.character.id,
+          set: { ...args.character, gemLevels: null, updatedAt: new Date() },
+        });
       ctx.invalidateQueries();
       return { ok: true };
     },

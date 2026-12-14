@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
-import { STAGES, stageById } from "./guide";
+import { STAGES, dynamicStepDetail, stageById } from "./guide";
 import { widgetId, widgetSize } from "./spaceTarget";
 
 export function Widget() {
@@ -32,7 +32,7 @@ export function Widget() {
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] font-bold tracking-[0.16em] text-[var(--accent)] uppercase">
-          Lich de Caos · {stage.label}
+          {small ? `Dutchis · ${stage.label}` : `Dutchis · Assassino · ${stage.label}`}
         </p>
         {state.data?.charLevel != null && (
           <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold">
@@ -40,24 +40,24 @@ export function Widget() {
           </span>
         )}
       </div>
-      <p className="mt-1 text-[10px] font-bold tracking-[0.14em] text-[var(--faint)] uppercase">
+      <p className="mt-1 text-[11px] font-bold tracking-[0.14em] text-[var(--faint)] uppercase">
         Próximo passo
       </p>
       {state.isPending ? (
         <p className="mt-1.5 text-sm text-[var(--dim)]">Carregando…</p>
       ) : nextStep ? (
         <>
-          <p className={`font-display mt-1 leading-snug font-bold ${small ? "line-clamp-2 text-[15px]" : "text-[22px]"}`}>
+          <p className={`font-display mt-1 leading-snug font-bold ${small ? "line-clamp-3 text-[14px]" : "text-[22px]"}`}>
             {nextStep.title}
           </p>
           {large && (
             <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-[var(--dim)]">
-              {nextStep.detail}
+              {dynamicStepDetail(nextStep.key, nextStep.detail, state.data?.character ?? null)}
             </p>
           )}
         </>
       ) : (
-        <p className={`font-display mt-1 leading-snug font-bold ${small ? "line-clamp-2 text-[15px]" : "text-[22px]"}`}>
+        <p className={`font-display mt-1 leading-snug font-bold ${small ? "line-clamp-3 text-[14px]" : "text-[22px]"}`}>
           {stage.label} completo
         </p>
       )}

@@ -1,9 +1,9 @@
 {
-  "description": "A personal Path of Exile 2 companion app for the ED Contagion Lich build, showing the next progression step, skills to upgrade and gear priorities in a clean view.",
+  "description": "Guia pessoal do Dutchis no Path of Exile 2 1.0: Sombra rumo a Assassino, duas adagas, veneno e Escuridão, com próximo passo único, ordem de gemas e prioridades de equipamento.",
   "entry": "client/dist/index.html",
   "managedCronJobs": [],
   "name": "Exile Companion",
-  "platformVersion": 31,
+  "platformVersion": 33,
   "runtime": "typescript",
   "slug": "exile-companion",
   "targets": [

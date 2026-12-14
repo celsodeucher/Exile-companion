@@ -1,24 +1,22 @@
 # Exile Companion
 
-Assistente pessoal de Path of Exile 2 para a build Chaos DoT Lich (Essence Drain + Contagion), baseado no guia Mobalytics "[0.5.5] ED Contagion Lich League Starter (Deadrabbit)".
+Guia pessoal de Path of Exile 2 em português, feito para o personagem Dutchis:
+Sombra rumo a Assassino, duas adagas, veneno e Escuridão, na liga
+Conquerors of Wraeclast (1.0).
 
-O app mostra o próximo passo ao abrir, o que upar, quais magias melhorar, e acompanha o personagem importado via código do poe.ninja. Tem abas de Guia, Dicas de gameplay e Chefes, com os nomes oficiais do jogo em português.
+O app mostra a ficha atual do personagem, um único próximo passo visível,
+gemas e suportes por ato, rota de passivas e prioridades de equipamento do
+Ato 1 ao endgame, sempre com os nomes oficiais do jogo em português.
+A importação de dados do personagem atualiza nível, vida, mana, escudo de
+energia, resistências e gemas, mas nunca muda o ato definido pelo jogador
+nem marca passos sozinha.
 
-## Personagem atual
-
-- Bruxa Lich, nível 36, início do Ato 3
-- Dreno de Essência e Contágio nível 9, Efígie Sombria nível 9
-- Escudo de energia 421, vida 615, mana 419
-- Resistências: fogo 18%, gelo -7%, raio -19%, caos 13%
-
-O ato só muda quando o jogador define. A importação atualiza nível, vida, mana, escudo, espírito, resistências e gemas, e nunca marca ou desmarca passos sozinha.
+Versão anterior (early access): guia do Lich de dano de caos ao longo do
+tempo, substituído em 13 de dezembro de 2026 pela versão do Dutchis.
 
 ## Estrutura
 
-- `client/` — interface (React + TypeScript)
-- `server/` — ações e banco de dados (Drizzle)
-- `drizzle/` — migrações do banco
-
-## Notas
-
-Este repositório guarda o código-fonte do app. Os dados do personagem ficam no banco do app e não são versionados aqui.
+- `client/` interface em React e TypeScript
+- `server/` ações do servidor e esquema do banco
+- `drizzle/` migrações do banco de dados
+- `space.json` manifesto do app
