@@ -44,3 +44,13 @@ export const character = sqliteTable("character", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+/** One versioned document per run. The tables above are the pre-7 archive. */
+export const runs = sqliteTable("runs", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  archetype: text("archetype").notNull(),
+  revision: integer("revision").notNull().default(0),
+  selected: integer("selected").notNull(),
+  data: text("data").notNull(),
+});

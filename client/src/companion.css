@@ -1,0 +1,68 @@
+.companion {
+  min-height: 100dvh;
+  color: var(--text);
+  background: linear-gradient(165deg, var(--accent-soft), transparent 300px),var(--bg);
+  line-height: 1.55;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.companion main {width:min(100%,820px);margin:auto;padding:24px clamp(14px,4vw,32px) 80px}
+.companion :where(.row,.line,.profiles) {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.companion .line {justify-content:space-between}
+.companion h1,.companion h2 {font-family:var(--font-display);font-weight:700;line-height:1.2;letter-spacing:-.02em}
+.companion h1 {font-size:clamp(30px,6vw,44px);margin:14px 0 6px}
+.companion h2 {font-size:clamp(20px,4vw,25px);margin-bottom:10px}
+.companion h3 {font-size:16px;font-weight:700;margin:18px 0 6px}
+.companion .eyebrow {color:var(--accent);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.13em}
+.companion p {margin:8px 0;color:var(--dim)}
+.companion a {color:var(--accent);text-decoration:underline}
+.companion small,.companion .caption {font-size:13px;color:var(--dim)}
+.companion :where(button,input,select,textarea) {
+  padding:10px 12px;max-width:100%;border-radius:10px;border:1px solid var(--border-strong);
+  background:var(--surface);color:var(--text);font:inherit;
+}
+.companion button {display:inline-flex;justify-content:center;align-items:center;gap:6px;cursor:pointer;font-size:14px;font-weight:650}
+.companion button:hover:not(:disabled),.companion button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.companion button.primary,.companion button.primary:hover:not(:disabled) {background:var(--accent-strong);color:var(--on-accent);padding:12px 22px}
+.companion button:disabled {opacity:.56;cursor:default}
+.companion label {display:block;margin:10px 0}
+.companion :where(textarea,select,input:not([type=checkbox])) {display:block;width:100%;margin:6px 0 12px;min-width:0}
+.companion header :where(select,input:not([type=checkbox])) {margin:0;display:inline-block;width:auto;max-width:190px;padding:7px}
+.companion header input[type=number] {width:70px}
+.companion input[type=checkbox] {accent-color:var(--accent-strong);width:18px;height:18px;vertical-align:middle}
+.companion nav {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-top:16px}
+.companion nav button {flex-direction:column;padding:10px 1px;border-color:transparent;font-size:13px;color:var(--dim)}
+.companion .panel {margin:16px 0;padding:clamp(16px,4vw,26px);background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-card)}
+.companion .lead {background:var(--surface-raised);border-color:var(--border-strong);box-shadow:var(--shadow-hero)}
+.companion .lead p {margin:12px 0 18px}
+.companion .quick {margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.companion progress {width:100%;height:7px;accent-color:var(--accent-strong);margin:12px 0 20px;border-radius:6px;overflow:hidden}
+.companion .numbers {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0}
+.companion .numbers div {background:var(--surface-sunken);border-radius:10px;padding:10px 12px}
+.companion dt {font-size:12px;color:var(--dim)}
+.companion dd {font-size:19px;font-weight:700}
+.companion .loss {color:var(--danger)}
+.companion .gain {color:var(--done)}
+.companion details {padding:12px 0;border-top:1px solid var(--border)}
+.companion summary {font-weight:650;cursor:pointer}
+.companion .profiles details {border:0;font-size:14px;color:var(--accent)}
+.companion .profiles details[open] {flex-basis:100%;padding:14px;background:var(--surface);border-radius:12px}
+.companion .notice {padding:12px;border-radius:10px;background:var(--gold-soft);color:var(--text);margin:12px 0}
+.companion .notice button {margin:6px}
+.companion [role=alert] {position:sticky;top:8px;z-index:2}
+.companion .pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.companion textarea,.companion pre {font:13px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.companion table {width:100%;font-size:14px}
+.companion :where(td,th){padding:9px 3px;text-align:right;border-bottom:1px solid var(--border)}
+.companion :where(td,th):first-child {text-align:left}
+.companion :where(table,dl) {font-variant-numeric:tabular-nums}
+.companion :where(ol,ul){padding-left:20px;list-style:revert}
+.companion li {margin:8px 0}
+.companion .feedback {color:var(--dim);font-size:13px}
+@media(max-width:560px){
+  .companion .pair {grid-template-columns:1fr;gap:0}
+  .companion nav {display:flex;overflow:auto}
+  .companion nav button {flex:1 0 auto;padding:8px;font-size:12px}
+  .companion table {font-size:12px}
+  .companion .quick button {flex:auto}
+}
